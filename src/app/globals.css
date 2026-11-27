@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-script: var(--font-tangerine), cursive;
+  --font-serif: var(--font-bodoni), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-arabic: var(--font-amiri), "Traditional Arabic", serif;
+
+  --color-rose-primary: #9e5368;
+  --color-rose-hover: #834154;
+  --color-rose-soft: #d99aaa;
+  --color-rose-tint: #f6e9ed;
+  --color-gold: #e6be70;
+  --color-gold-deep: #b88e3f;
+  --color-plum-deep: #4a2330;
+  --color-plum-mid: #6e3849;
+  --color-ivory: #faf7f5;
+  --color-ink: #3e3539;
+  --color-ink-muted: #66595f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #faf7f5;
+  color: #3e3539;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+@keyframes float-bokeh {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateY(-18px) translateX(8px) scale(1.12);
+    opacity: 0.55;
+  }
+}
+
+.animate-bokeh {
+  animation: float-bokeh 7s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-bokeh,
+  .animate-spin-slow {
+    animation: none;
+  }
+}

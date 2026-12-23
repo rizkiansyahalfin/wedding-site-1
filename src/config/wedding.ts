@@ -106,7 +106,7 @@ export const weddingConfig: WeddingConfig = {
     name: "Nanda",
     fullName: "Nanda",
     initial: "N",
-    parentText: "Putri dari Ustadz Bice Abu Hilal, S.Pd.I",
+    parentText: "Putri dari Ustadz Bice Abu Hilal, S.Pd.I.",
     city: "",
     photoUrl: null,
   },

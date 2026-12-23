@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { CheckCircle2 } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import type { RsvpSummary } from "@/lib/db";
@@ -18,16 +19,34 @@ export function RsvpSection({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [summary, setSummary] = useState<RsvpSummary>(initialSummary);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/rsvp", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: RsvpSummary | null) => {
+        if (!cancelled && data) {
+          setSummary(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section
       aria-label="Konfirmasi Kehadiran RSVP"
       className="relative w-full overflow-hidden bg-[#FAF7F5] px-5 pb-16 pt-4 text-center md:pb-24"
     >
-      <img
+      <Image
         src={weddingConfig.backgrounds.marble}
         alt=""
+        fill
+        sizes="100vw"
+        quality={75}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
+        className="pointer-events-none object-cover opacity-85"
       />
 
       <div className="relative z-10 mx-auto max-w-3xl rounded-2xl bg-[#9E5368] px-6 py-8 text-white shadow-[0_16px_40px_rgba(158,83,104,0.22)] sm:px-10 sm:py-10">

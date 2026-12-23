@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { weddingConfig } from "@/config/wedding";
 import {
@@ -17,11 +18,14 @@ export function CoupleProfileSection() {
       id="mempelai"
       className="relative w-full overflow-hidden bg-[#FAF7F5] px-5 py-16 text-center text-[#3E3539] md:py-24"
     >
-      <img
+      <Image
         src={weddingConfig.backgrounds.marble}
         alt=""
+        fill
+        sizes="100vw"
+        quality={75}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
+        className="pointer-events-none object-cover opacity-85"
       />
 
       <FloralCorner position="top-left" tone="rose" className="opacity-45" />

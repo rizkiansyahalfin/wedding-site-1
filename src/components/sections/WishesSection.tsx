@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Clock, Mail, Send } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import type { WishRecord, WishesPageResult } from "@/lib/db";
@@ -45,6 +45,21 @@ export function WishesSection({
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/wishes?page=1&limit=5", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: WishesPageResult | null) => {
+        if (!cancelled && data) {
+          setWishesData(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const loadPage = async (page: number) => {
     setIsPaging(true);

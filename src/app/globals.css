@@ -59,12 +59,94 @@ body {
   animation: spin-slow 12s linear infinite;
 }
 
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-sway {
+  0%,
+  100% {
+    transform: translate3d(-16px, 0, 0) rotate(-14deg);
+  }
+  50% {
+    transform: translate3d(18px, 0, 0) rotate(22deg);
+  }
+}
+
+.animate-petal-fall {
+  animation-name: petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.animate-petal-sway {
+  animation-name: petal-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cover-monogram-glow {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0px rgba(245, 214, 142, 0));
+  }
+  55% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 28px rgba(245, 214, 142, 0.95));
+  }
+  100% {
+    transform: scale(1.24);
+    filter: drop-shadow(0 0 40px rgba(245, 214, 142, 0));
+  }
+}
+
+@keyframes cover-halo-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.cover-monogram-exiting {
+  animation: cover-monogram-glow 420ms ease-out forwards;
+}
+
+.cover-halo-exiting {
+  animation: cover-halo-ring 440ms ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-bokeh,
-  .animate-spin-slow {
+  .animate-spin-slow,
+  .animate-petal-fall,
+  .animate-petal-sway {
     animation: none;
+  }
+  .falling-petals-layer {
+    display: none;
   }
 }

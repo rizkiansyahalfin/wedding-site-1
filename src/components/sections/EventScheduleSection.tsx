@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { CalendarDays, Clock, MapPin, Navigation } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
@@ -9,7 +10,11 @@ import {
   WeddingRingEmblem,
 } from "@/components/ornaments/FloralOrnaments";
 
-export function EventScheduleSection() {
+export function EventScheduleSection({
+  isOpened = true,
+}: {
+  isOpened?: boolean;
+}) {
   const { event } = weddingConfig;
 
   return (
@@ -17,11 +22,14 @@ export function EventScheduleSection() {
       id="acara"
       className="relative w-full overflow-hidden bg-[#241319] px-4 py-16 text-center text-white sm:px-6 md:py-24"
     >
-      <img
+      <Image
         src={weddingConfig.backgrounds.event}
         alt=""
+        fill
+        sizes="100vw"
+        quality={75}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none object-cover object-center"
       />
       <div
         aria-hidden="true"
@@ -74,16 +82,20 @@ export function EventScheduleSection() {
             </p>
           </div>
 
-          {/* Embedded Google Maps Saung Yo Kasawah */}
+          {/* Embedded Google Maps Saung Yo Kasawah — baru dimuat setelah undangan dibuka agar initial load ringan */}
           <div className="mt-6 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#2A171E] shadow-inner">
-            <iframe
-              src={event.mapsEmbedUrl}
-              title={`Peta Lokasi ${event.venueName}`}
-              className="aspect-[16/10] w-full border-0"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
+            {isOpened ? (
+              <iframe
+                src={event.mapsEmbedUrl}
+                title={`Peta Lokasi ${event.venueName}`}
+                className="aspect-[16/10] w-full border-0"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            ) : (
+              <div className="aspect-[16/10] w-full bg-[#2A171E]" />
+            )}
           </div>
 
           <a

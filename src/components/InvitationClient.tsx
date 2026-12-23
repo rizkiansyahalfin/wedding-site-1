@@ -1,21 +1,67 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { Sparkles } from "lucide-react";
 import { weddingConfig, type CreatorBrandingConfig } from "@/config/wedding";
 import type { RsvpSummary, WishesPageResult } from "@/lib/db";
 import type { ResolvedGuest } from "@/lib/guest";
 import { CoverSection } from "@/components/sections/CoverSection";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { QuranQuoteSection } from "@/components/sections/QuranQuoteSection";
-import { CoupleProfileSection } from "@/components/sections/CoupleProfileSection";
-import { EventScheduleSection } from "@/components/sections/EventScheduleSection";
-import { GallerySection } from "@/components/sections/GallerySection";
-import { DigitalGiftSection } from "@/components/sections/DigitalGiftSection";
-import { WishesSection } from "@/components/sections/WishesSection";
-import { RsvpSection } from "@/components/sections/RsvpSection";
-import { ClosingFooterSection } from "@/components/sections/ClosingFooterSection";
-import { FloatingControls } from "@/components/navigation/FloatingControls";
-import { FloatingBottomNav } from "@/components/navigation/FloatingBottomNav";
+
+const QuranQuoteSection = dynamic(() =>
+  import("@/components/sections/QuranQuoteSection").then(
+    (mod) => mod.QuranQuoteSection
+  )
+);
+const CoupleProfileSection = dynamic(() =>
+  import("@/components/sections/CoupleProfileSection").then(
+    (mod) => mod.CoupleProfileSection
+  )
+);
+const EventScheduleSection = dynamic(() =>
+  import("@/components/sections/EventScheduleSection").then(
+    (mod) => mod.EventScheduleSection
+  )
+);
+const GallerySection = dynamic(() =>
+  import("@/components/sections/GallerySection").then(
+    (mod) => mod.GallerySection
+  )
+);
+const DigitalGiftSection = dynamic(() =>
+  import("@/components/sections/DigitalGiftSection").then(
+    (mod) => mod.DigitalGiftSection
+  )
+);
+const WishesSection = dynamic(() =>
+  import("@/components/sections/WishesSection").then(
+    (mod) => mod.WishesSection
+  )
+);
+const RsvpSection = dynamic(() =>
+  import("@/components/sections/RsvpSection").then((mod) => mod.RsvpSection)
+);
+const ClosingFooterSection = dynamic(() =>
+  import("@/components/sections/ClosingFooterSection").then(
+    (mod) => mod.ClosingFooterSection
+  )
+);
+const FloatingControls = dynamic(() =>
+  import("@/components/navigation/FloatingControls").then(
+    (mod) => mod.FloatingControls
+  )
+);
+const FloatingBottomNav = dynamic(() =>
+  import("@/components/navigation/FloatingBottomNav").then(
+    (mod) => mod.FloatingBottomNav
+  )
+);
+const FallingPetals = dynamic(() =>
+  import("@/components/ornaments/FallingPetals").then(
+    (mod) => mod.FallingPetals
+  )
+);
 
 const AUTO_SCROLL_PX_PER_SECOND = 46;
 
@@ -35,7 +81,16 @@ export function InvitationClient({
   const [isOpened, setIsOpened] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const [showWelcomeToast, setShowWelcomeToast] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const openTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      openTimersRef.current.forEach((id) => window.clearTimeout(id));
+      openTimersRef.current = [];
+    };
+  }, []);
 
   const hasAudio = weddingConfig.audio.hasAudioFile;
 
@@ -128,6 +183,29 @@ export function InvitationClient({
   const handleOpenInvitation = () => {
     setIsOpened(true);
 
+    openTimersRef.current.forEach((id) => window.clearTimeout(id));
+    openTimersRef.current = [];
+
+    const showToastTimer = window.setTimeout(() => {
+      setShowWelcomeToast(true);
+    }, 350);
+
+    const hideToastTimer = window.setTimeout(() => {
+      setShowWelcomeToast(false);
+    }, 3650);
+
+    openTimersRef.current.push(showToastTimer, hideToastTimer);
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (!prefersReducedMotion) {
+      const autoScrollTimer = window.setTimeout(() => {
+        setIsAutoScrolling(true);
+      }, 1200);
+      openTimersRef.current.push(autoScrollTimer);
+    }
+
     // Putar nasyid hanya setelah user gesture klik Buka Undangan (bebas NotAllowedError)
     if (hasAudio && audioRef.current) {
       audioRef.current
@@ -180,7 +258,7 @@ export function InvitationClient({
           ref={audioRef}
           src={weddingConfig.audio.src}
           loop
-          preload="metadata"
+          preload="none"
           aria-label={weddingConfig.audio.label}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
@@ -195,24 +273,53 @@ export function InvitationClient({
         onOpen={handleOpenInvitation}
       />
 
+      <FallingPetals active={isOpened} />
+
+      <div
+        role="status"
+        aria-live="polite"
+        className={`pointer-events-none fixed left-1/2 top-5 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          showWelcomeToast
+            ? "translate-y-0 scale-100 opacity-100"
+            : "-translate-y-4 scale-95 opacity-0"
+        }`}
+      >
+        <div className="flex items-center justify-center gap-2 rounded-full border border-[#E6BE70]/65 bg-[#3D1B27]/90 px-5 py-2.5 text-center text-xs font-medium text-white shadow-[0_10px_28px_rgba(0,0,0,0.3)] backdrop-blur-md sm:text-sm">
+          <Sparkles
+            className="h-4 w-4 shrink-0 text-[#F5D68E]"
+            aria-hidden="true"
+          />
+          <span className="truncate">
+            Ahlan wa Sahlan,{" "}
+            <strong className="font-semibold text-[#F5D68E]">
+              {guest.displayName}
+            </strong>
+          </span>
+        </div>
+      </div>
+
       <main className="min-h-screen w-full overflow-x-clip">
         <HeroSection siteOrigin={siteOrigin} />
-        <QuranQuoteSection />
-        <CoupleProfileSection />
-        <EventScheduleSection />
-        <GallerySection />
-        <DigitalGiftSection />
-        <WishesSection
-          initialData={initialWishes}
-          defaultGuestName={defaultFormName}
-          guestSlug={guest.slug}
-        />
-        <RsvpSection
-          initialSummary={initialRsvpSummary}
-          defaultGuestName={defaultFormName}
-          guestSlug={guest.slug}
-        />
-        <ClosingFooterSection creator={creator} />
+        {isOpened ? (
+          <>
+            <QuranQuoteSection />
+            <CoupleProfileSection />
+            <EventScheduleSection isOpened={isOpened} />
+            <GallerySection />
+            <DigitalGiftSection />
+            <WishesSection
+              initialData={initialWishes}
+              defaultGuestName={defaultFormName}
+              guestSlug={guest.slug}
+            />
+            <RsvpSection
+              initialSummary={initialRsvpSummary}
+              defaultGuestName={defaultFormName}
+              guestSlug={guest.slug}
+            />
+            <ClosingFooterSection creator={creator} />
+          </>
+        ) : null}
       </main>
 
       <FloatingControls

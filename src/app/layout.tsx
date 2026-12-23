@@ -6,18 +6,19 @@ import {
   Tangerine,
 } from "next/font/google";
 import { weddingConfig } from "@/config/wedding";
+import { getDynamicOrigin } from "@/lib/site-url";
 import "./globals.css";
 
 const tangerine = Tangerine({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["700"],
   variable: "--font-tangerine",
   display: "swap",
 });
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "600"],
   style: ["normal", "italic"],
   variable: "--font-bodoni",
   display: "swap",
@@ -25,43 +26,56 @@ const bodoni = Bodoni_Moda({
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });
 
 const amiri = Amiri({
   subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
+  weight: ["400"],
   variable: "--font-amiri",
   display: "swap",
 });
 
-const configuredSiteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  process.env.SITE_URL ||
-  ""
-).trim();
+export async function generateMetadata(): Promise<Metadata> {
+  const origin = await getDynamicOrigin();
+  const metadataBase = (() => {
+    if (!origin) return undefined;
+    try {
+      return new URL(origin);
+    } catch {
+      return undefined;
+    }
+  })();
 
-const metadataBase = (() => {
-  if (!configuredSiteUrl) return undefined;
-  try {
-    return new URL(configuredSiteUrl);
-  } catch {
-    return undefined;
-  }
-})();
+  const description = `Undangan ${weddingConfig.event.title} ${weddingConfig.headlineNames} — ${weddingConfig.event.dateLabel}, ${weddingConfig.event.timeLabel} di ${weddingConfig.event.venueAddress}.`;
 
-export const metadata: Metadata = {
-  ...(metadataBase ? { metadataBase } : {}),
-  title: weddingConfig.siteTitle,
-  description: `Undangan Walimatul 'Ursy ${weddingConfig.headlineNames} — ${weddingConfig.event.dateLabel}, ${weddingConfig.event.timeLabel} di ${weddingConfig.event.venueAddress}.`,
-  openGraph: {
+  return {
+    ...(metadataBase ? { metadataBase } : {}),
     title: weddingConfig.siteTitle,
-    description: `${weddingConfig.event.title} — ${weddingConfig.event.dateLabel} di ${weddingConfig.event.venueName}`,
-    type: "website",
-  },
-};
+    description,
+    openGraph: {
+      title: weddingConfig.siteTitle,
+      description: `${weddingConfig.event.title} — ${weddingConfig.event.dateLabel} di ${weddingConfig.event.venueName}`,
+      type: "website",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: `${weddingConfig.siteTitle} — ${weddingConfig.event.dateLabel}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: weddingConfig.siteTitle,
+      description: `${weddingConfig.event.title} — ${weddingConfig.event.dateLabel} di ${weddingConfig.event.venueName}`,
+      images: ["/opengraph-image"],
+    },
+  };
+}
 
 export default function RootLayout({
   children,

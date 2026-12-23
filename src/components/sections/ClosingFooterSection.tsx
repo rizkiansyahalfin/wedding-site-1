@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { weddingConfig, type CreatorBrandingConfig } from "@/config/wedding";
 import { buildCreatorWhatsAppUrl } from "@/lib/message-template";
 import {
@@ -33,11 +34,14 @@ export function ClosingFooterSection({
 
   return (
     <footer className="relative w-full overflow-hidden bg-[#4A2330] px-5 pb-28 pt-20 text-center text-white md:pb-28 md:pt-24">
-      <img
+      <Image
         src={weddingConfig.backgrounds.closing}
         alt=""
+        fill
+        sizes="100vw"
+        quality={75}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none object-cover object-center"
       />
       <div
         aria-hidden="true"

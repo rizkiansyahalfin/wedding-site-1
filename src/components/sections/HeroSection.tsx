@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import Image from "next/image";
 import { CalendarPlus, Download } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import { buildGoogleCalendarUrl, buildIcsContent } from "@/lib/calendar";
@@ -35,11 +35,14 @@ export function HeroSection({ siteOrigin }: { siteOrigin?: string }) {
       className="relative flex min-h-[86dvh] w-full flex-col justify-between overflow-hidden bg-[#4A2330] text-center text-white md:min-h-[90dvh]"
     >
       {/* Background floral penuh object-cover agar tidak terulang horizontal di desktop */}
-      <img
+      <Image
         src={weddingConfig.backgrounds.hero}
         alt=""
+        fill
+        sizes="100vw"
+        quality={75}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none object-cover object-center"
       />
       <div
         aria-hidden="true"
@@ -49,13 +52,7 @@ export function HeroSection({ siteOrigin }: { siteOrigin?: string }) {
       <BokehParticles />
 
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pb-12 pt-20 sm:pt-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="flex w-full flex-col items-center"
-        >
+        <div className="flex w-full flex-col items-center">
           <FloralCrestMonogram
             brideInitial={weddingConfig.bride.initial}
             groomInitial={weddingConfig.groom.initial}
@@ -96,7 +93,7 @@ export function HeroSection({ siteOrigin }: { siteOrigin?: string }) {
               <span>Unduh .ics</span>
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Transisi wave 3-layer menyatu ke section Q.S. Ar-Rum : 21 */}
